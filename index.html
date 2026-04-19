@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>骨折AI检测系统 Pro</title>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body{
+    background: radial-gradient(circle at top,#0f172a,#020617);
+    color:white;
+}
+
+.glass{
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border-radius:20px;
+    border:1px solid rgba(255,255,255,0.1);
+}
+
+.btn{
+    background: linear-gradient(135deg,#3b82f6,#6366f1);
+    padding:10px;
+    border-radius:12px;
+    transition:0.3s;
+}
+.btn:hover{
+    transform:scale(1.05);
+}
+
+.bar{
+    height:10px;
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body class="p-6">
+
+<h1 class="text-3xl font-bold mb-6">🦴 骨折AI检测系统 Pro</h1>
+
+<div class="grid grid-cols-4 gap-6">
+
+<!-- 左侧控制 -->
+<div class="glass p-4 col-span-1">
+
+<h2 class="text-lg mb-4">📁 操作面板</h2>
+
+<input type="file" id="fileInput" accept="image/*" class="mb-4 w-full">
+
+<img id="preview" class="rounded-xl hidden mb-4"/>
+
+<button onclick="analyze()" class="btn w-full">开始分析</button>
+
+<div class="mt-6 text-sm text-gray-300">
+<p>🧠 AI模块</p>
+<p>- 骨折检测</p>
+<p>- 结构分析</p>
+<p>- 风险评估</p>
+</div>
+
+</div>
+
+<!-- 右侧主区域 -->
+<div class="col-span-3 space-y-6">
+
+<!-- 图像区域 -->
+<div class="glass p-4">
+<h2 class="mb-2">🖼 影像预览</h2>
+<div class="h-64 flex items-center justify-center border border-white/10 rounded-xl">
+    <span id="noImg">暂无影像</span>
+</div>
+</div>
+
+<!-- 结果区域 -->
+<div class="glass p-4">
+<h2 class="mb-4">📊 分析结果</h2>
+
+<div id="loading" class="hidden">⏳ AI分析中...</div>
+
+<div id="result" class="space-y-3"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let file=null;
+
+document.getElementById("fileInput").onchange=function(e){
+    file=e.target.files[0];
+
+    const reader=new FileReader();
+    reader.onload=function(evt){
+        const img=document.getElementById("preview");
+        img.src=evt.target.result;
+        img.classList.remove("hidden");
+
+        document.getElementById("noImg").innerHTML="";
+        document.querySelector(".h-64").innerHTML=
+            `<img src="${evt.target.result}" class="h-full rounded-xl"/>`;
+    }
+    reader.readAsDataURL(file);
+}
+
+function analyze(){
+    if(!file){
+        alert("请上传影像");
+        return;
+    }
+
+    const loading=document.getElementById("loading");
+    const result=document.getElementById("result");
+
+    loading.classList.remove("hidden");
+    result.innerHTML="";
+
+    setTimeout(()=>{
+
+        loading.classList.add("hidden");
+
+        const fracture=Math.random()>0.4;
+        const prob=(Math.random()*30+70).toFixed(1);
+
+        let html="";
+
+        if(fracture){
+            html=`
+            <div class="glass p-4">
+                <p class="text-red-400 text-xl font-bold">⚠️ 检测到骨折</p>
+                <p>类型：股骨骨折</p>
+                <p>置信度：${prob}%</p>
+                <p>严重程度：中度</p>
+
+                <div class="mt-2 bg-white/10 bar">
+                    <div class="bg-red-500 bar" style="width:${prob}%"></div>
+                </div>
+            </div>
+
+            <div class="glass p-4">
+                <p>🧠 AI分析</p>
+                <ul class="text-sm text-gray-300 mt-2">
+                    <li>✔ 骨皮质断裂</li>
+                    <li>✔ 异常密度变化</li>
+                    <li>✔ 结构错位</li>
+                </ul>
+            </div>
+            `;
+        }else{
+            html=`
+            <div class="glass p-4">
+                <p class="text-green-400 text-xl font-bold">✅ 未检测到骨折</p>
+                <p>置信度：${prob}%</p>
+
+                <div class="mt-2 bg-white/10 bar">
+                    <div class="bg-green-500 bar" style="width:${prob}%"></div>
+                </div>
+            </div>
+
+            <div class="glass p-4">
+                <p>🧠 AI分析</p>
+                <ul class="text-sm text-gray-300 mt-2">
+                    <li>✔ 骨结构完整</li>
+                    <li>✔ 无裂纹迹象</li>
+                    <li>✔ 对称正常</li>
+                </ul>
+            </div>
+            `;
+        }
+
+        result.innerHTML=html;
+
+    },1500);
+}
+
+</script>
+
+</body>
+</html>
